@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة تعلمي - نموذج أولي</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+    <!-- Switcher Bar -->
+    <div class="bg-gray-900 text-white p-2 flex justify-center gap-4 text-sm sticky top-0 z-50">
+        <span class="opacity-60 ml-2">نمط العرض:</span>
+        <button onclick="switchView('user')" id="btn-user-view" class="px-4 py-1 rounded-full bg-blue-600 text-white transition-all">
+            واجهة المستخدم
+        </button>
+        <button onclick="switchView('admin')" id="btn-admin-view" class="px-4 py-1 rounded-full hover:text-red-400 transition-all">
+            واجهة الأدمن
+        </button>
+    </div>
+
+    <!-- User View Section -->
+    <div id="user-view" class="view-section p-6 max-w-7xl mx-auto">
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 border-r-4 border-blue-600 pr-4">منصة تعلمي</h1>
+            <p class="text-gray-500 mt-2">استكشف أفضل الدورات التدريبية وابدأ رحلتك التعليمية</p>
+        </header>
+
+        <div id="user-courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Courses will be injected here -->
+        </div>
+    </div>
+
+    <!-- Admin View Section -->
+    <div id="admin-view" class="view-section hidden min-h-screen">
+        <div class="flex flex-col lg:flex-row min-h-screen bg-gray-50">
+            <!-- Sidebar -->
+            <aside class="w-full lg:w-64 bg-white border-l border-gray-200 p-6">
+                <div class="flex items-center mb-10 gap-3 text-blue-600">
+                    <i data-lucide="settings" class="w-8 h-8"></i>
+                    <span class="font-bold text-xl text-gray-900">لوحة الإدارة</span>
+                </div>
+                
+                <nav class="space-y-2">
+                    <button onclick="switchAdminTab('stats')" id="tab-btn-stats" class="admin-tab-btn w-full flex items-center gap-3 p-3 rounded-xl bg-blue-50 text-blue-600">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        الإحصائيات
+                    </button>
+                    <button onclick="switchAdminTab('upload')" id="tab-btn-upload" class="admin-tab-btn w-full flex items-center gap-3 p-3 rounded-xl text-gray-600 hover:bg-gray-100">
+                        <i data-lucide="video" class="w-5 h-5"></i>
+                        رفع المقاطع
+                    </button>
+                    <button onclick="switchAdminTab('addCourse')" id="tab-btn-addCourse" class="admin-tab-btn w-full flex items-center gap-3 p-3 rounded-xl text-gray-600 hover:bg-gray-100">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        إضافة دورة
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 p-6 lg:p-10">
+                <!-- Tab: Statistics -->
+                <div id="tab-stats" class="tab-content active space-y-8">
+                    <h2 class="text-2xl font-bold">ملخص النظام</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                            <p class="text-gray-500 text-sm">إجمالي المشتركين</p>
+                            <div class="flex items-center gap-4 mt-2">
+                                <i data-lucide="users" class="text-blue-500 w-8 h-8"></i>
+                                <span id="total-students" class="text-3xl font-bold">0</span>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                            <p class="text-gray-500 text-sm">إجمالي الإيرادات</p>
+                            <div class="flex items-center gap-4 mt-2">
+                                <i data-lucide="dollar-sign" class="text-green-500 w-8 h-8"></i>
+                                <span id="total-revenue" class="text-3xl font-bold">0 ريال</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                        <div class="p-6 border-b border-gray-50 font-bold text-lg">إحصائيات كل دورة</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right">
+                                <thead class="bg-gray-50 text-gray-600 text-sm">
+                                    <tr>
+                                        <th class="p-4">اسم الدورة</th>
+                                        <th class="p-4 text-center">المشتركين</th>
+                                        <th class="p-4 text-center">السعر</th>
+                                        <th class="p-4 text-center">الدخل</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-courses-table" class="divide-y divide-gray-100">
+                                    <!-- Table rows injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Upload Video -->
+                <div id="tab-upload" class="tab-content max-w-2xl bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                    <h2 class="text-2xl font-bold mb-6">رفع مقطع فيديو جديد</h2>
+                    <div class="border-2 border-dashed border-gray-200 rounded-xl p-10 flex flex-col items-center justify-center text-gray-400 hover:border-blue-400 transition-colors cursor-pointer">
+                        <i data-lucide="video" class="w-12 h-12 mb-4"></i>
+                        <p>اسحب الفيديو هنا أو اضغط للاختيار</p>
+                        <span class="text-xs mt-2 text-gray-300">(رفع شكلي فقط)</span>
+                    </div>
+                    <div class="mt-6 space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">اختر الدورة</label>
+                            <select id="course-select-upload" class="w-full border p-2 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                                <!-- Options injected here -->
+                            </select>
+                        </div>
+                        <button onclick="mockAction('تم بدء عملية الرفع بنجاح (محاكاة)')" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                            بدء الرفع
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab: Add Course -->
+                <div id="tab-addCourse" class="tab-content max-w-2xl bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                    <h2 class="text-2xl font-bold mb-6">إضافة دورة جديدة</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1 text-gray-700">عنوان الدورة</label>
+                            <input type="text" class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="مثلاً: دورة التصميم..." />
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1 text-gray-700">السعر (ريال)</label>
+                                <input type="number" class="w-full border border-gray-300 p-2 rounded-lg" placeholder="0.00" />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1 text-gray-700">مدة الدورة</label>
+                                <input type="text" class="w-full border border-gray-300 p-2 rounded-lg" placeholder="مثلاً: 10 ساعات" />
+                            </div>
+                        </div>
+                        <button onclick="mockAction('تمت إضافة الدورة بنجاح (محاكاة)')" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition-colors mt-4">
+                            حفظ وإضافة الدورة
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 left-5 bg-gray-800 text-white px-6 py-3 rounded-xl shadow-2xl transform translate-y-20 transition-transform duration-300 z-50">
+        رسالة تنبيه
+    </div>
+
+    <script>
+        // --- البيانات التجريبية ---
+        const INITIAL_COURSES = [
+            { id: 1, title: 'دورة البرمجة بلغة Python', students: 120, price: 299, duration: '10 ساعات', income: 35880 },
+            { id: 2, title: 'تصميم واجهات المستخدم UI/UX', students: 85, price: 150, duration: '8 ساعات', income: 12750 },
+            { id: 3, title: 'أساسيات التسويق الرقمي', students: 200, price: 100, duration: '5 ساعات', income: 20000 },
+        ];
+
+        // --- تهيئة البيانات ---
+        function initApp() {
+            renderUserCourses();
+            renderAdminStats();
+            renderAdminTable();
+            renderUploadSelect();
+            lucide.createIcons();
+        }
+
+        // --- وظائف العرض (Views) ---
+        function switchView(view) {
+            const userView = document.getElementById('user-view');
+            const adminView = document.getElementById('admin-view');
+            const btnUser = document.getElementById('btn-user-view');
+            const btnAdmin = document.getElementById('btn-admin-view');
+
+            if (view === 'user') {
+                userView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                btnUser.classList.add('bg-blue-600', 'text-white');
+                btnAdmin.classList.remove('bg-red-600', 'text-white');
+            } else {
+                userView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                btnAdmin.classList.add('bg-red-600', 'text-white');
+                btnUser.classList.remove('bg-blue-600', 'text-white');
+            }
+        }
+
+        // --- وظائف التبويبات (Tabs) ---
+        function switchAdminTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            // Show selected content
+            document.getElementById('tab-' + tabId).classList.add('active');
+
+            // Update buttons styling
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-50', 'text-blue-600');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+            const activeBtn = document.getElementById('tab-btn-' + tabId);
+            activeBtn.classList.add('bg-blue-50', 'text-blue-600');
+            activeBtn.classList.remove('text-gray-600', 'hover:bg-gray-100');
+        }
+
+        // --- الريندر (Rendering) ---
+        function renderUserCourses() {
+            const grid = document.getElementById('user-courses-grid');
+            grid.innerHTML = INITIAL_COURSES.map(course => `
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all group">
+                    <div class="h-40 bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                        <i data-lucide="play-circle" class="w-16 h-16 text-blue-400 opacity-50"></i>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-xl mb-3 text-gray-800">${course.title}</h3>
+                        <div class="flex items-center text-gray-600 mb-2">
+                            <i data-lucide="clock" class="w-4 h-4 ml-2 text-blue-500"></i>
+                            <span class="text-sm">المدة: ${course.duration}</span>
+                        </div>
+                        <div class="flex items-center text-gray-600 mb-4">
+                            <i data-lucide="dollar-sign" class="w-4 h-4 ml-2 text-green-500"></i>
+                            <span class="text-sm">السعر: ${course.price} ريال</span>
+                        </div>
+                        <button onclick="mockAction('تم فتح صفحة تفاصيل ${course.title}')" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            عرض التفاصيل
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminStats() {
+            const totalStudents = INITIAL_COURSES.reduce((sum, c) => sum + c.students, 0);
+            const totalRevenue = INITIAL_COURSES.reduce((sum, c) => sum + c.income, 0);
+            document.getElementById('total-students').textContent = totalStudents;
+            document.getElementById('total-revenue').textContent = totalRevenue + ' ريال';
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-courses-table');
+            tbody.innerHTML = INITIAL_COURSES.map(c => `
+                <tr>
+                    <td class="p-4 font-medium">${c.title}</td>
+                    <td class="p-4 text-center">${c.students}</td>
+                    <td class="p-4 text-center">${c.price} ريال</td>
+                    <td class="p-4 text-center font-bold text-green-600">${c.income} ريال</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderUploadSelect() {
+            const select = document.getElementById('course-select-upload');
+            select.innerHTML = INITIAL_COURSES.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+        }
+
+        // --- تنبيهات (Notifications) ---
+        function mockAction(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('translate-y-20');
+            toast.classList.add('translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0');
+                toast.classList.add('translate-y-20');
+            }, 3000);
+        }
+
+        // تشغيل الوظائف عند التحميل
+        window.onload = initApp;
+    </script>
+</body>
+</html>
